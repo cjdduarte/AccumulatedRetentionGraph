@@ -411,12 +411,46 @@ $(function() {{
             content += "<b>" + labelRetentionPercent + ": " + etkPercentValue + "</b><br/>";
             content += "<b>{tr("label_total_knowledge")}: " + etkAbsValue + "</b>";
 
-            tooltip.html(content).css({{top: item.pageY+5, left: item.pageX+5}}).fadeIn(200);
+            // Position tooltip with overflow prevention
+            tooltip.html(content).show();
+            var tooltipWidth = tooltip.outerWidth();
+            var tooltipHeight = tooltip.outerHeight();
+            var padding = 10;
+            var pageX = item.pageX;
+            var pageY = item.pageY;
+
+            var desiredLeft = pageX + padding;
+            var desiredTop = pageY + padding;
+
+            var win = $(window);
+            var viewportLeft = win.scrollLeft();
+            var viewportTop = win.scrollTop();
+            var viewportRight = viewportLeft + win.width();
+            var viewportBottom = viewportTop + win.height();
+
+            // If overflowing to the right, flip to the left of the cursor
+            if (desiredLeft + tooltipWidth > viewportRight - 4) {{
+                desiredLeft = pageX - tooltipWidth - padding;
+            }}
+            // Ensure not off the left edge
+            if (desiredLeft < viewportLeft + 4) {{
+                desiredLeft = viewportLeft + 4;
+            }}
+            // If overflowing bottom, move up
+            if (desiredTop + tooltipHeight > viewportBottom - 4) {{
+                desiredTop = pageY - tooltipHeight - padding;
+            }}
+            // Ensure not off the top edge
+            if (desiredTop < viewportTop + 4) {{
+                desiredTop = viewportTop + 4;
+            }}
+
+            tooltip.css({{ top: desiredTop, left: desiredLeft }}).fadeIn(200);
         }} else {{
             tooltip.hide();
         }}
     }});
-}});
+    }});
 </script>
 """
     graph_options = {
